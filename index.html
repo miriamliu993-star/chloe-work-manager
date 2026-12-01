@@ -112,6 +112,15 @@ dialog::backdrop{background:#30283877}
 <style>
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:600px){main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))} .toolbar h2{flex-basis:100%} button{min-height:44px} .card strong{font-size:20px} .card{padding:11px} .modal{max-height:82dvh;padding:15px} .calendar{gap:3px} .day{padding:3px;min-height:76px} .leave-title{font-size:14px} .work-title,.calendar-note{font-size:10px} .month-switcher input{min-width:0;max-width:100%} #cloudGate{margin-top:24px} .table{-webkit-overflow-scrolling:touch} }
+
+/* Compact controls and consistent calendar labels */
+.data-tools{display:flex;justify-content:flex-end;gap:6px;margin-top:20px}
+.data-tools button{font-size:11px;color:var(--muted);padding:4px 8px;min-height:32px;background:transparent}
+#cloudBar{margin:0 auto;padding:3px 12px;gap:5px;flex-wrap:wrap}
+#cloudStatus{font-size:11px;color:var(--dark);min-width:0;overflow-wrap:anywhere;line-height:1.3}
+#cloudBar button{font-size:11px;padding:3px 7px;min-height:32px;color:var(--dark);white-space:nowrap}
+.leave-title,.work-title{font-size:14.4px;font-weight:750;line-height:1.4}
+@media(max-width:600px){.leave-title,.work-title{font-size:12px}.data-tools button,#cloudBar button{min-height:44px}.data-tools button{padding:2px 8px}#cloudBar{padding:0 8px;gap:4px}}
 </style>
 </head>
 <body class="cloudLocked">
@@ -130,9 +139,6 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 <section id="salary" class="active">
   <div class="toolbar">
     <h2>薪資管理</h2>
-    <button id="backupData">備份資料</button>
-    <button id="restoreData">還原資料</button>
-    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
     <button id="seriesManage">管理系列賽</button>
     <button class="primary" id="newWork">新增工作紀錄</button>
   </div>
@@ -158,6 +164,11 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
     <button id="prevSalary">上個月</button>
     <input id="salaryMonth" type="month">
     <button id="nextSalary">下個月</button>
+  </div>
+  <div class="data-tools">
+    <button id="backupData">備份資料</button>
+    <button id="restoreData">還原資料</button>
+    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
   </div>
 </section>
 
@@ -215,6 +226,7 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({
 }[char]));
 const round=value=>Math.round((Number(value)||0)*10)/10;
 const money=value=>round(value).toFixed(1);
+const wholeMoney=value=>Math.ceil(Number(value)).toLocaleString("zh-TW");
 
 function today(){
   const date=new Date();
@@ -322,7 +334,7 @@ function getSeries(id){
   return db.series.find(series=>series.id===id);
 }
 function seriesName(id){
-  if(id===NON_SERIES_ID)return "非系列賽";
+  if(id===NON_SERIES_ID)return "平日";
   return getSeries(id)?.name||"未指定";
 }
 function color(id){
@@ -334,6 +346,12 @@ function color(id){
   ];
   const index=db.series.findIndex(series=>series.id===id);
   return palette[(index<0?0:index)%palette.length];
+}
+
+function calendarInk(id){
+  const hex=color(id).slice(1);
+  const rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16));
+  return "rgb("+rgb.map(v=>Math.round(v*.49)).join(",")+")";
 }
 
 function seriesBasePay(hours,rate){
@@ -446,10 +464,10 @@ function renderSalary(){
     </div>
     <div class="card">
       <small>回補金額</small>
-      <strong>${money(backTotal)} 元</strong>
+      <strong>${wholeMoney(backTotal)} 元</strong>
       <div class="salary-metric-divider" aria-hidden="true"></div>
       <small>本月加班費</small>
-      <strong>${money(monthOvertime(salaryMonth))} 元</strong>
+      <strong>${wholeMoney(monthOvertime(salaryMonth))} 元</strong>
     </div>
     <div class="card">
       <small>本月獎金</small>
@@ -512,10 +530,10 @@ function renderSalary(){
   $("#monthRows").innerHTML=months.length?months.map(month=>`
     <tr>
       <td>${esc(month)}</td>
-      <td>${salaryFor(month).toLocaleString("zh-TW")}</td>
-      <td>${money(monthBack(month))}</td>
-      <td>${money(monthOvertime(month))}</td>
-      <td>${monthBonus(month).toLocaleString("zh-TW")}</td>
+      <td>${wholeMoney(salaryFor(month))}</td>
+      <td>${wholeMoney(monthBack(month))}</td>
+      <td>${wholeMoney(monthOvertime(month))}</td>
+      <td>${wholeMoney(monthBonus(month))}</td>
       <td>${roundedMonthlyPay(monthTotal(month)).toLocaleString("zh-TW")} 元</td>
       <td>${claimOf(month)?"已領取":"未領取"}</td>
     </tr>`).join("")
@@ -724,7 +742,7 @@ function workModal(id=null,date=selectedDate(salaryMonth)){
       <label>工作類型
         <select name="workType">
           <option value="series" ${old?.sid!==NON_SERIES_ID?"selected":""}>系列賽</option>
-          <option value="non-series" ${old?.sid===NON_SERIES_ID?"selected":""}>非系列賽</option>
+          <option value="non-series" ${old?.sid===NON_SERIES_ID?"selected":""}>平日</option>
         </select>
       </label>
       <div id="seriesFields">
@@ -1004,7 +1022,7 @@ function renderCalendar(){
           `${value} ${index*100/colors.length}% ${(index+1)*100/colors.length}%`
         ).join(",")})`;
       content+=works.map(work=>`
-        <div class="work-title">${esc(seriesName(work.sid))}</div>`).join("");
+        <div class="work-title" style="color:${calendarInk(work.sid)}">${esc(seriesName(work.sid))}</div>`).join("");
     }
 
     if(note)content+=`<div class="calendar-note">${esc(note)}</div>`;
@@ -1080,6 +1098,7 @@ function periodStart(type,date){
   return date>=`${year}-07-01`?`${year}-07-01`:`${year-1}-07-01`;
 }
 
+const leavePrecision=value=>Number(Number(value).toPrecision(15));
 function calculateLeave(leaves=db.leave,grants=db.grants,asOf=today()){
   const lots=grants.map(grant=>({...grant,left:Number(grant.days||0),used:0}));
   lots.sort((a,b)=>
@@ -1108,10 +1127,10 @@ function calculateLeave(leaves=db.leave,grants=db.grants,asOf=today()){
 
     for(const grant of eligible){
       const take=Math.min(need,grant.left);
-      grant.left=round(grant.left-take);
-      grant.used=round(grant.used+take);
-      need=round(need-take);
-      if(need<=0)break;
+      grant.left=leavePrecision(grant.left-take);
+      grant.used=leavePrecision(grant.used+take);
+      need=leavePrecision(need-take);
+      if(need<=1e-12){need=0;break;}
     }
 
     if(need>0){
@@ -1125,7 +1144,7 @@ function calculateLeave(leaves=db.leave,grants=db.grants,asOf=today()){
     const expires=grant.expires||"9999-12-31";
     const account=grant.type==="pool"||expires<=asOf?"pool":grant.type;
     if(Object.prototype.hasOwnProperty.call(balances,account)){
-      balances[account]=round(balances[account]+grant.left);
+      balances[account]=leavePrecision(balances[account]+grant.left);
     }
   }
 
@@ -1135,7 +1154,7 @@ function calculateLeave(leaves=db.leave,grants=db.grants,asOf=today()){
 function renderLeave(){
   const result=calculateLeave();
   const balances=result.balances;
-  const total=round(Object.values(balances).reduce((sum,value)=>sum+Number(value||0),0));
+  const total=leavePrecision(Object.values(balances).reduce((sum,value)=>sum+Number(value||0),0));
 
   $("#leaveStatus").innerHTML=result.errors.length
     ?`<div class="status">${esc(result.errors[0].message)}</div>`
@@ -1153,13 +1172,13 @@ function renderLeave(){
         grant.type===type.key&&grant.kind==="manual"&&
         grant.date<=today()&&(grant.expires||"9999-12-31")>today()
       );
-      const added=round(grants.reduce((sum,grant)=>sum+Number(grant.days||0),0));
-      const used=round(grants.reduce((sum,grant)=>sum+Number(grant.used||0),0));
+      const added=leavePrecision(grants.reduce((sum,grant)=>sum+Number(grant.days||0),0));
+      const used=leavePrecision(grants.reduce((sum,grant)=>sum+Number(grant.used||0),0));
       const label=type.key==="special"?"本期":"本月";
 
       return `<div class="card leave-type-card">
         <small>${type.name}</small>
-        <strong>${round(balances[type.key])} 天</strong>
+        <strong>${leavePrecision(balances[type.key])} 天</strong>
         <p>${label}：${start}</p>
         <p>新增：${added} 天</p>
         <p>已使用：${used} 天</p>
@@ -1187,7 +1206,7 @@ function renderLeave(){
     <tr>
       <td>${esc(grant.date)}</td>
       <td>${typeName(grant.type)}</td>
-      <td>${round(grant.days)} 天</td>
+      <td>${leavePrecision(grant.days)} 天</td>
       <td>${esc(grant.note||"")}</td>
       <td>
         <button data-action="edit-grant" data-id="${esc(grant.id)}">修正</button>
@@ -1204,10 +1223,10 @@ function grantModal(type,id=null){
   open(`<h3>${old?"修正":"新增"}${typeName(selectedType)}天數</h3>
     <form id="grantForm">
       <label>新增日期
-        <input name="date" type="date" max="${today()}" value="${esc(old?.date||today())}" required>
+        <input name="date" type="date" value="${esc(old?.date||today())}" required>
       </label>
       <label>新增天數
-        <input name="days" type="number" min=".5" step=".5" value="${old?.days||1}" required>
+        <input name="days" type="number" min="0" step="any" value="${old?.days||1}" required>
       </label>
       <label>備註<textarea name="note">${esc(old?.note||"")}</textarea></label>
       <div class="actions">
@@ -1222,11 +1241,11 @@ function grantModal(type,id=null){
     const date=field(form,"date").value;
     const amount=Number(field(form,"days").value);
 
-    if(!validDate(date)||date>today()){
-      return alert("請輸入今天或之前的有效日期");
+    if(!validDate(date)){
+      return alert("請輸入有效日期");
     }
-    if(!Number.isFinite(amount)||amount<=0||!Number.isInteger(amount*2)){
-      return alert("天數需大於零，並以 0.5 天為單位");
+    if(!Number.isFinite(amount)||amount<=0){
+      return alert("天數需大於零");
     }
 
     const item={
