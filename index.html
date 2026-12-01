@@ -121,6 +121,24 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 #cloudBar button{font-size:11px;padding:3px 7px;min-height:32px;color:var(--dark);white-space:nowrap}
 .leave-title,.work-title{font-size:14.4px;font-weight:750;line-height:1.4}
 @media(max-width:600px){.leave-title,.work-title{font-size:12px}.data-tools button,#cloudBar button{min-height:44px}.data-tools button{padding:2px 8px}#cloudBar{padding:0 8px;gap:4px}}
+
+/* Center month navigation independently of the title and actions. */
+.centered-month-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.centered-month-toolbar h2{grid-column:1;margin:0;justify-self:start}
+.centered-month-toolbar .month-switcher{grid-column:2;margin:0;justify-self:center;flex-wrap:nowrap}
+.centered-month-toolbar .month-switcher button{white-space:nowrap}
+.centered-month-toolbar .month-switcher input{width:auto;min-width:0}
+.toolbar-actions{grid-column:3;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:850px){
+  .centered-month-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .centered-month-toolbar .month-switcher{grid-column:1/-1;grid-row:2;max-width:100%}
+  .centered-month-toolbar .toolbar-actions{grid-column:2;grid-row:1}
+}
+@media(max-width:600px){
+  .centered-month-toolbar{grid-template-columns:minmax(0,1fr)}
+  .centered-month-toolbar .toolbar-actions{grid-column:1;grid-row:3;justify-content:flex-start}
+  .centered-month-toolbar .month-switcher{gap:5px;flex-wrap:wrap}
+}
 </style>
 </head>
 <body class="cloudLocked">
@@ -137,10 +155,17 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 
 <main>
 <section id="salary" class="active">
-  <div class="toolbar">
+  <div class="toolbar centered-month-toolbar">
     <h2>薪資管理</h2>
-    <button id="seriesManage">管理系列賽</button>
-    <button class="primary" id="newWork">新增工作紀錄</button>
+    <div class="month-switcher">
+      <button id="prevSalary">上個月</button>
+      <input id="salaryMonth" type="month">
+      <button id="nextSalary">下個月</button>
+    </div>
+    <div class="toolbar-actions">
+      <button id="seriesManage">管理系列賽</button>
+      <button class="primary" id="newWork">新增工作紀錄</button>
+    </div>
   </div>
   <div id="salaryCards" class="cards"></div>
 
@@ -160,11 +185,6 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
     </table></div>
   </div>
 
-  <div class="month-switcher">
-    <button id="prevSalary">上個月</button>
-    <input id="salaryMonth" type="month">
-    <button id="nextSalary">下個月</button>
-  </div>
   <div class="data-tools">
     <button id="backupData">備份資料</button>
     <button id="restoreData">還原資料</button>
@@ -196,11 +216,13 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 </section>
 
 <section id="calendar">
-  <div class="toolbar">
+  <div class="toolbar centered-month-toolbar">
     <h2>行事曆</h2>
-    <button id="prevCal">上個月</button>
-    <input id="calendarMonth" type="month" style="width:auto">
-    <button id="nextCal">下個月</button>
+    <div class="month-switcher">
+      <button id="prevCal">上個月</button>
+      <input id="calendarMonth" type="month" aria-label="行事曆月份">
+      <button id="nextCal">下個月</button>
+    </div>
   </div>
   <div id="legend" class="legend"></div>
   <div id="calendarGrid" class="calendar"></div>
