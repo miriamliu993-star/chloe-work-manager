@@ -66,7 +66,7 @@ td button{margin:2px}
 .leave-type-card button,.total-leave-card button{padding:6px 9px;font-size:12px;margin-top:5px}
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .week{text-align:center;color:var(--muted);font-weight:bold;padding:7px;font-size:13px}
-.day{background:#fff;border:1px solid var(--line);border-radius:9px;min-height:105px;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+.day{background:#fff;border:1px solid var(--line);border-radius:9px;height:105px;min-height:105px;padding:8px;cursor:pointer;overflow-wrap:anywhere;overflow:hidden}
 .day.blank{background:transparent;border:0;cursor:default}
 .day.today{outline:2px solid #c0b5ca;outline-offset:-2px}
 .day-number{display:block;margin-bottom:6px;font-size:13px}
@@ -111,7 +111,7 @@ dialog::backdrop{background:#30283877}
 <link rel="icon" href="icon-192.png">
 <style>
 body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-@media(max-width:600px){main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))} .toolbar h2{flex-basis:100%} button{min-height:44px} .card strong{font-size:20px} .card{padding:11px} .modal{max-height:82dvh;padding:15px} .calendar{gap:3px} .day{padding:3px;min-height:76px} .leave-title{font-size:14px} .work-title,.calendar-note{font-size:10px} .month-switcher input{min-width:0;max-width:100%} #cloudGate{margin-top:24px} .table{-webkit-overflow-scrolling:touch} }
+@media(max-width:600px){main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))} .toolbar h2{flex-basis:100%} button{min-height:44px} .card strong{font-size:20px} .card{padding:11px} .modal{max-height:82dvh;padding:15px} .calendar{gap:3px} .day{padding:3px;height:76px;min-height:76px} .leave-title{font-size:14px} .work-title,.calendar-note{font-size:10px} .month-switcher input{min-width:0;max-width:100%} #cloudGate{margin-top:24px} .table{-webkit-overflow-scrolling:touch} }
 
 /* Compact controls and consistent calendar labels */
 .data-tools{display:flex;justify-content:flex-end;gap:6px;margin-top:20px}
