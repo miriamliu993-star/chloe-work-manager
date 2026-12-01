@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chloe的個人工作管理系統</title>
+<style>
+:root{
+  --purple:#988bad;--dark:#6d607d;--soft:#f3eff6;
+  --bg:#faf9fc;--line:#e9e5ee;--text:#342f3a;
+  --muted:#817a88;--green:#518166;--red:#b84e5e
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif}
+header{background:linear-gradient(135deg,#857992,#aaa0b4);color:#fff;padding:20px 16px 0}
+header h1{max-width:1200px;margin:0 auto 16px;font-size:22px}
+nav{max-width:1200px;margin:auto;display:flex;gap:8px;overflow:auto}
+nav button{border:0;border-radius:14px 14px 0 0;padding:12px 22px;background:#ffffff35;color:#fff;white-space:nowrap;cursor:pointer}
+nav button.active{background:var(--bg);color:var(--dark);font-weight:bold}
+main{max-width:1200px;margin:auto;padding:16px 12px}
+section{display:none}
+section.active{display:block}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar h2{margin:0 auto 0 0;font-size:19px}
+button,input,select,textarea{font:inherit}
+button{border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff;color:var(--text);cursor:pointer}
+button:hover{background:var(--soft)}
+button.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+button.danger{color:var(--red);border-color:#efd4d8;background:#fffafb}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff;color:var(--text)}
+textarea{min-height:72px;resize:vertical}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:11px}
+label input,label select,label textarea{margin-top:5px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.card,.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 4px 16px #332e3a08}
+.card small{color:var(--muted)}
+.card strong{display:block;font-size:25px;margin-top:6px}
+.card p{margin:8px 0 0;color:var(--muted);font-size:12px}
+.card button{margin-top:9px}
+.bonus-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.bonus-actions button{margin:0}
+#salaryCards .card{display:flex;flex-direction:column;align-items:flex-start}
+#salaryCards .salary-actions{margin-top:auto;padding-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+#salaryCards .salary-actions button{margin:0}
+#salaryCards .salary-metric-divider{width:100%;border-top:1px solid var(--line);margin:10px 0}
+#salaryCards .card{min-width:0}
+#salaryCards .card strong{overflow-wrap:anywhere}
+.box{margin-top:14px;overflow:auto}
+.box h3{margin-top:0}
+.table{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{width:100%;min-width:720px;border-collapse:collapse}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
+th{background:#f5f2f8;color:var(--dark);white-space:nowrap}
+td button{margin:2px}
+.empty{text-align:center;color:#a39cab;padding:24px}
+.pos{color:var(--green);font-weight:bold}
+.neg{color:var(--red);font-weight:bold}
+.total-row td{font-weight:bold;background:#faf8fc}
+.leave-cards{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;margin-bottom:16px}
+.total-leave-card{min-height:145px;background:linear-gradient(135deg,#9588a4,#b8afc1);color:#fff;padding:18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:12px}
+.total-leave-card small{font-size:18px}
+.total-leave-card strong{font-size:36px;margin:7px 0}
+.leave-type-card{min-height:145px;padding:12px}
+.leave-type-card strong{font-size:24px}
+.leave-type-card p{margin:5px 0;color:var(--muted);font-size:12px}
+.leave-type-card button,.total-leave-card button{padding:6px 9px;font-size:12px;margin-top:5px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.week{text-align:center;color:var(--muted);font-weight:bold;padding:7px;font-size:13px}
+.day{background:#fff;border:1px solid var(--line);border-radius:9px;min-height:105px;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+.day.blank{background:transparent;border:0;cursor:default}
+.day.today{outline:2px solid #c0b5ca;outline-offset:-2px}
+.day-number{display:block;margin-bottom:6px;font-size:13px}
+.leave-title{font-size:20px;font-weight:750;color:var(--dark)}
+.work-title{font-size:12px;font-weight:700;line-height:1.4}
+.calendar-note{margin-top:6px;font-size:12px;line-height:1.4;color:#4e4658;white-space:pre-wrap;overflow-wrap:anywhere}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.legend-item{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.legend-color{width:13px;height:13px;border-radius:4px;border:1px solid #0002;display:inline-block;flex:none}
+.series-label{display:inline-flex;align-items:center;gap:7px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7}
+.status{padding:10px 12px;border-radius:9px;background:#fff1f3;color:#a52d47;font-size:13px;margin-bottom:12px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.month-switcher{display:flex;justify-content:center;align-items:center;gap:10px;margin:20px 0 4px}
+.month-switcher input{width:auto}
+dialog{border:0;border-radius:14px;width:min(680px,calc(100% - 24px));padding:0}
+dialog::backdrop{background:#30283877}
+.modal{padding:20px;max-height:88vh;overflow:auto}
+.modal h3{margin-top:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:950px){
+  .leave-cards{grid-template-columns:repeat(4,1fr)}
+  .total-leave-card{grid-column:span 4}
+}
+@media(max-width:600px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .leave-cards{grid-template-columns:repeat(2,1fr)}
+  .total-leave-card{grid-column:span 2}
+  .day{min-height:82px;padding:5px}
+  nav button{padding:11px 17px}
+  .month-switcher{gap:5px;flex-wrap:wrap}
+}
+
+#cloudGate{max-width:420px;margin:48px auto;padding:24px} #cloudBar{max-width:1200px;margin:12px auto;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap} #cloudStatus{flex:1;min-width:160px} body.cloudLocked header,body.cloudLocked main,body.cloudLocked #cloudBar{display:none} [hidden]{display:none!important} @media(max-width:600px){input,select,textarea{font-size:16px} #cloudGate{margin:24px 12px} #cloudBar button{min-height:44px}}
+</style>
+<meta name="theme-color" content="#988bad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Chloe">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:600px){main{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))} .toolbar h2{flex-basis:100%} button{min-height:44px} .card strong{font-size:20px} .card{padding:11px} .modal{max-height:82dvh;padding:15px} .calendar{gap:3px} .day{padding:3px;min-height:76px} .leave-title{font-size:14px} .work-title,.calendar-note{font-size:10px} .month-switcher input{min-width:0;max-width:100%} #cloudGate{margin-top:24px} .table{-webkit-overflow-scrolling:touch} }
+</style>
+</head>
+<body class="cloudLocked">
+<div id="cloudGate" class="box"><h2>Chloe 的私人工作管理系統</h2><form id="cloudLogin"><label>Email<input type="email" id="cloudEmail" autocomplete="username" required></label><label>密碼<input type="password" id="cloudPassword" autocomplete="current-password" required></label><button class="primary" type="submit">登入</button></form><p id="cloudMessage" role="status">正在確認登入狀態…</p></div>
+<div id="cloudBar"><span id="cloudStatus" role="status">尚未同步</span><button id="cloudRetry">立即同步</button><button id="cloudResolve" hidden>處理版本衝突</button><button id="cloudLogout">登出</button></div>
+<header>
+  <h1>Chloe的個人工作管理系統</h1>
+  <nav>
+    <button class="tab active" data-page="salary">薪資</button>
+    <button class="tab" data-page="leave">假別</button>
+    <button class="tab" data-page="calendar">行事曆</button>
+  </nav>
+</header>
+
+<main>
+<section id="salary" class="active">
+  <div class="toolbar">
+    <h2>薪資管理</h2>
+    <button id="backupData">備份資料</button>
+    <button id="restoreData">還原資料</button>
+    <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+    <button id="seriesManage">管理系列賽</button>
+    <button class="primary" id="newWork">新增工作紀錄</button>
+  </div>
+  <div id="salaryCards" class="cards"></div>
+
+  <div class="box">
+    <h3>工作薪資紀錄</h3>
+    <div class="table"><table>
+      <thead><tr><th>日期</th><th>系列賽／類型</th><th>時薪</th><th>時數</th><th>當日薪資</th><th>回補</th><th>加班費</th><th>操作</th></tr></thead>
+      <tbody id="workRows"></tbody>
+    </table></div>
+  </div>
+
+  <div class="box">
+    <h3>月薪紀錄</h3>
+    <div class="table"><table>
+      <thead><tr><th>月份</th><th>固定月薪</th><th>回補金額</th><th>加班費</th><th>獎金</th><th>當月薪資</th><th>領取狀態</th></tr></thead>
+      <tbody id="monthRows"></tbody>
+    </table></div>
+  </div>
+
+  <div class="month-switcher">
+    <button id="prevSalary">上個月</button>
+    <input id="salaryMonth" type="month">
+    <button id="nextSalary">下個月</button>
+  </div>
+</section>
+
+<section id="leave">
+  <div class="toolbar">
+    <h2>假別管理</h2>
+    <button class="primary" id="newLeave">新增休假</button>
+  </div>
+  <div id="leaveStatus"></div>
+  <div id="leaveCards" class="leave-cards"></div>
+  <div class="box">
+    <h3>休假使用紀錄</h3>
+    <div class="table"><table>
+      <thead><tr><th>開始日期</th><th>結束日期</th><th>天數</th><th>假別</th><th>備註</th><th>操作</th></tr></thead>
+      <tbody id="leaveRows"></tbody>
+    </table></div>
+  </div>
+  <div class="box">
+    <h3>假別天數新增紀錄</h3>
+    <div class="table"><table>
+      <thead><tr><th>新增日期</th><th>假別</th><th>新增天數</th><th>備註</th><th>操作</th></tr></thead>
+      <tbody id="grantRows"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="calendar">
+  <div class="toolbar">
+    <h2>行事曆</h2>
+    <button id="prevCal">上個月</button>
+    <input id="calendarMonth" type="month" style="width:auto">
+    <button id="nextCal">下個月</button>
+  </div>
+  <div id="legend" class="legend"></div>
+  <div id="calendarGrid" class="calendar"></div>
+</section>
+</main>
+
+<dialog id="dialog"><div id="modalBody" class="modal"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const KEY="chloe_salary_app_v9";
+const START_MONTH="2026-11";
+const DEFAULT_SALARY=45000;
+const DAILY_RATE_BASE=22;
+const NON_SERIES_ID="__non_series__";
+const $=selector=>document.querySelector(selector);
+const $$=selector=>[...document.querySelectorAll(selector)];
+const uid=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2);
+const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[char]));
+const round=value=>Math.round((Number(value)||0)*10)/10;
+const money=value=>round(value).toFixed(1);
+
+function today(){
+  const date=new Date();
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+const monthNow=()=>today().slice(0,7);
+const validDate=value=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||""))return false;
+  const [year,month,day]=value.split("-").map(Number);
+  const date=new Date(Date.UTC(year,month-1,day));
+  return date.toISOString().slice(0,10)===value;
+};
+const dateObj=value=>{
+  const [year,month,day]=value.split("-").map(Number);
+  return new Date(Date.UTC(year,month-1,day));
+};
+const nextDay=value=>{
+  const date=dateObj(value);
+  date.setUTCDate(date.getUTCDate()+1);
+  return date.toISOString().slice(0,10);
+};
+const days=(start,end)=>{
+  const result=[];
+  if(!validDate(start)||!validDate(end)||start>end)return result;
+  for(let date=start;date<=end;date=nextDay(date))result.push(date);
+  return result;
+};
+const countDays=(start,end)=>days(start,end).length;
+const moveMonth=(value,amount)=>{
+  const [year,month]=value.split("-").map(Number);
+  return new Date(Date.UTC(year,month-1+amount,1)).toISOString().slice(0,7);
+};
+const field=(form,name)=>form.elements.namedItem(name);
+const open=html=>{
+  $("#modalBody").innerHTML=html;
+  if(!$("#dialog").open)$("#dialog").showModal();
+};
+const close=()=>{if($("#dialog").open)$("#dialog").close()};
+
+let db;
+try{
+  db=JSON.parse(localStorage.getItem(KEY)||"null");
+}catch{
+  db=null;
+}
+if(!db||typeof db!=="object"){
+  db={
+    salary:DEFAULT_SALARY,series:[],work:[],bonuses:[],
+    claims:{},leave:[],grants:[],calendarNotes:{}
+  };
+}
+db.salary=Number.isInteger(db.salary)?db.salary:DEFAULT_SALARY;
+db.series??=[];
+db.work??=[];
+db.bonuses??=[];
+db.claims??={};
+db.leave??=[];
+db.grants??=[];
+db.calendarNotes??={};
+
+function normalizeData(db){
+ db.salaryHistory??={};
+ db.series.forEach(series=>{
+  series.rate=Number(series.rate)||500;
+  series.recoveryMode=series.recoveryMode==="annual14"?"annual14":"monthly";
+  series.doubleMode=["all","after85"].includes(series.doubleMode)?series.doubleMode:"none";
+  delete series.overtimeStart;
+});
+db.work.forEach(work=>{
+  if(work.sid===NON_SERIES_ID){
+    work.workType="non-series";
+    const rate=Number(work.overtimeRate);
+    work.overtimeRate=Number.isFinite(rate)?rate:300;
+  }else{
+    work.workType="series";
+    const series=db.series.find(s=>s.id===work.sid);
+    work.rate??=series?.rate??0;
+    work.recoveryMode??=series?.recoveryMode??"monthly";
+    work.doubleMode??=series?.doubleMode??"none";
+  }
+});
+}
+normalizeData(db);
+const save=()=>{cloudSave();};
+const validMonth=m=>typeof m==="string"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(m);
+function salaryFor(month){
+ const key=Object.keys(db.salaryHistory).filter(m=>validMonth(m)&&m<=month).sort().pop();
+ return key?db.salaryHistory[key]:db.salary;
+}
+function selectedDate(month){
+ const day=Number(today().slice(8));
+ const last=Number(new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate());
+ return month+"-"+String(Math.min(day,last)).padStart(2,"0");
+}
+function confirmClaimed(...months){
+ const affected=[...new Set(months.filter(m=>m&&claimOf(m)))];
+ return !affected.length||confirm(`${affected.join("、")} 已領薪。確定修改？領薪狀態將保留，請自行核對差額。`);
+}
+
+
+let salaryMonth=monthNow();
+let calendarMonth=monthNow();
+
+function getSeries(id){
+  return db.series.find(series=>series.id===id);
+}
+function seriesName(id){
+  if(id===NON_SERIES_ID)return "非系列賽";
+  return getSeries(id)?.name||"未指定";
+}
+function color(id){
+  if(id===NON_SERIES_ID)return "#e2e2e2";
+  const palette=[
+    "#d8cce5","#cbd9e8","#c9dfd3","#ead7c9","#e8d3dd",
+    "#d5d5e8","#e6dfc8","#cbe0e1","#e8d6ca","#d5e0cb",
+    "#dfd2e8","#d0dce6"
+  ];
+  const index=db.series.findIndex(series=>series.id===id);
+  return palette[(index<0?0:index)%palette.length];
+}
+
+function seriesBasePay(hours,rate){
+  const h=Math.max(0,Number(hours)||0);
+  const r=Math.max(0,Number(rate)||0);
+  return round(
+    Math.min(h,8.5)*r+
+    Math.max(0,Math.min(h,10.5)-8.5)*r*1.33+
+    Math.max(0,h-10.5)*r*1.66
+  );
+}
+
+function workPay(work){
+  const hours=Math.max(0,Number(work.hours)||0);
+
+  if(work.sid===NON_SERIES_ID||work.workType==="non-series"){
+    const value=Number(work.overtimeRate);
+    const rate=Number.isFinite(value)?Math.max(0,value):300;
+    return round(Math.max(0,hours-8.5)*rate);
+  }
+
+  const series=getSeries(work.sid);
+  const rate=Math.max(0,Number(work.rate??series?.rate)||0);
+  const doubleMode=work.doubleMode??series?.doubleMode??"none";
+  const base=seriesBasePay(hours,rate);
+
+  if(doubleMode==="all")return round(base*2);
+  if(doubleMode==="after85"){
+    const regular=round(Math.min(hours,8.5)*rate);
+    return round(regular+(base-regular)*2);
+  }
+  return base;
+}
+
+function recoveryBase(work){
+  if(work.sid===NON_SERIES_ID||work.workType==="non-series")return 0;
+  const mode=work.recoveryMode??getSeries(work.sid)?.recoveryMode??"monthly";
+  return mode==="annual14"
+    ?salaryFor(String(work.date||salaryMonth).slice(0,7))*14/12/DAILY_RATE_BASE
+    :salaryFor(String(work.date||salaryMonth).slice(0,7))/DAILY_RATE_BASE;
+}
+function back(work){
+  if(work.sid===NON_SERIES_ID||work.workType==="non-series")return 0;
+  const hours=Math.max(0,Number(work.hours)||0);
+  const series=getSeries(work.sid);
+  const rate=Math.max(0,Number(work.rate??series?.rate)||0);
+  const doubleMode=work.doubleMode??series?.doubleMode??"none";
+  const regular=round(Math.min(hours,8.5)*rate);
+  return round((doubleMode==="all"?regular*2:regular)-recoveryBase(work));
+}
+function monthWorks(month){
+  return db.work.filter(work=>String(work.date||"").startsWith(month));
+}
+function monthBonus(month){
+  return db.bonuses
+    .filter(bonus=>String(bonus.date||"").startsWith(month))
+    .reduce((sum,bonus)=>sum+Number(bonus.amount||0),0);
+}
+function monthBack(month){
+  return round(monthWorks(month).reduce((sum,work)=>sum+back(work),0));
+}
+function overtimePay(work){
+  if(work.sid===NON_SERIES_ID||work.workType==="non-series")return workPay(work);
+  const hours=Math.max(0,Number(work.hours)||0);
+  const series=getSeries(work.sid);
+  const rate=Math.max(0,Number(work.rate??series?.rate)||0);
+  const doubleMode=work.doubleMode??series?.doubleMode??"none";
+  const regular=round(Math.min(hours,8.5)*rate)*(doubleMode==="all"?2:1);
+  return round(Math.max(0,workPay(work)-regular));
+}
+function monthOvertime(month){
+  return round(monthWorks(month).reduce((sum,work)=>sum+overtimePay(work),0));
+}
+function monthTotal(month){
+  return round(salaryFor(month)+monthBack(month)+monthOvertime(month)+monthBonus(month));
+}
+function roundedMonthlyPay(total){return Math.ceil(total/100)*100;}
+function claimOf(month){
+  const claim=db.claims[month];
+  return claim===true||claim?.claimed===true;
+}
+
+$$(".tab").forEach(button=>{
+  button.onclick=()=>{
+    $$(".tab").forEach(tab=>tab.classList.remove("active"));
+    button.classList.add("active");
+    $$("main>section").forEach(section=>section.classList.remove("active"));
+    $("#"+button.dataset.page).classList.add("active");
+    renderAll();
+  };
+});
+
+function renderSalary(){
+  $("#salaryMonth").value=salaryMonth;
+
+  const rows=monthWorks(salaryMonth)
+    .slice()
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const bonus=monthBonus(salaryMonth);
+  const backTotal=monthBack(salaryMonth);
+  const salaryTotal=monthTotal(salaryMonth);
+  const isClaimed=claimOf(salaryMonth);
+  const monthlyPay=roundedMonthlyPay(salaryTotal);
+
+  $("#salaryCards").innerHTML=`
+    <div class="card">
+      <small>固定月薪</small>
+      <strong>${salaryFor(salaryMonth).toLocaleString("zh-TW")} 元</strong>
+      <div class="salary-actions"><button data-action="set-salary">設定</button></div>
+    </div>
+    <div class="card">
+      <small>回補金額</small>
+      <strong>${money(backTotal)} 元</strong>
+      <div class="salary-metric-divider" aria-hidden="true"></div>
+      <small>本月加班費</small>
+      <strong>${money(monthOvertime(salaryMonth))} 元</strong>
+    </div>
+    <div class="card">
+      <small>本月獎金</small>
+      <strong>${bonus.toLocaleString("zh-TW")} 元</strong>
+      <div class="salary-actions">
+        <button data-action="new-bonus">新增獎金</button>
+        <button data-action="manage-bonus" data-month="${esc(salaryMonth)}">修正／刪除</button>
+      </div>
+    </div>
+    <div class="card">
+      <small>本月薪資</small>
+      <strong>${monthlyPay.toLocaleString("zh-TW")} 元</strong>
+      <p>月薪計算總額 ${money(salaryTotal)} 元</p>
+      <div class="salary-actions"><button class="${isClaimed?"":"primary"}" data-action="toggle-claim" data-month="${esc(salaryMonth)}">
+        ${isClaimed?"已領薪":"未領薪"}
+      </button></div>
+    </div>`;
+
+  if(rows.length){
+    const hoursTotal=round(rows.reduce((sum,work)=>sum+Number(work.hours||0),0));
+    const workPayTotal=round(rows.reduce((sum,work)=>sum+workPay(work),0));
+
+    $("#workRows").innerHTML=rows.map(work=>`
+      <tr>
+        <td>${esc(work.date)}</td>
+        <td>
+          <span class="series-label">
+            <i class="legend-color" style="background:${color(work.sid)}"></i>
+            ${esc(seriesName(work.sid))}
+          </span>
+        </td>
+        <td>${Math.round(Number(work.sid===NON_SERIES_ID?work.overtimeRate:work.rate)||0)}</td>
+        <td>${work.hours} 小時</td>
+        <td>${money(workPay(work))} 元</td>
+        <td>${money(back(work))} 元</td>
+        <td>${money(overtimePay(work))} 元</td>
+        <td>
+          <button data-action="edit-work" data-id="${esc(work.id)}">編輯</button>
+          <button class="danger" data-action="delete-work" data-id="${esc(work.id)}">刪除</button>
+        </td>
+      </tr>`).join("")+`
+      <tr class="total-row">
+        <td colspan="3">總額</td>
+        <td>${hoursTotal} 小時</td>
+        <td>${money(workPayTotal)} 元</td>
+        <td>${money(backTotal)} 元</td>
+        <td>${money(round(rows.reduce((sum,work)=>sum+overtimePay(work),0)))} 元</td>
+        <td></td>
+      </tr>`;
+  }else{
+    $("#workRows").innerHTML='<tr><td colspan="8" class="empty">本月沒有工作紀錄</td></tr>';
+  }
+
+  const months=[...new Set([
+    ...db.work.map(work=>String(work.date||"").slice(0,7)),
+    ...db.bonuses.map(item=>String(item.date||"").slice(0,7)),
+    ...Object.keys(db.claims)
+  ])].filter(month=>month>=START_MONTH).sort().reverse();
+
+  $("#monthRows").innerHTML=months.length?months.map(month=>`
+    <tr>
+      <td>${esc(month)}</td>
+      <td>${salaryFor(month).toLocaleString("zh-TW")}</td>
+      <td>${money(monthBack(month))}</td>
+      <td>${money(monthOvertime(month))}</td>
+      <td>${monthBonus(month).toLocaleString("zh-TW")}</td>
+      <td>${roundedMonthlyPay(monthTotal(month)).toLocaleString("zh-TW")} 元</td>
+      <td>${claimOf(month)?"已領取":"未領取"}</td>
+    </tr>`).join("")
+    :'<tr><td colspan="7" class="empty">尚無月薪紀錄</td></tr>';
+}
+
+function setSalary(){
+  open(`<h3>設定固定月薪</h3>
+    <form id="salaryForm">
+      <label>生效月份<input name="effective" type="month" value="${esc(salaryMonth)}" required></label>
+      <p class="hint">從生效月份起適用，直到下一次調薪；較早月份不受影響。</p>
+      <label>固定月薪金額（整數）
+        <input name="amount" type="number" min="0" step="1" value="${salaryFor(salaryMonth)}" required>
+      </label>
+      <div class="actions">
+        <button class="primary">儲存</button>
+        <button type="button" data-action="close">取消</button>
+      </div>
+    </form>`);
+
+  const salaryForm=$("#salaryForm");
+  field(salaryForm,"effective").onchange=()=>{field(salaryForm,"amount").value=salaryFor(field(salaryForm,"effective").value);};
+  $("#salaryForm").onsubmit=e=>{
+    e.preventDefault();
+    const amount=Number(field(e.target,"amount").value);
+    if(!Number.isInteger(amount)||amount<0)return alert("固定月薪必須是整數");
+    const effective=field(e.target,"effective").value;
+    if(!validMonth(effective))return alert("請輸入有效月份");
+    const next=Object.keys(db.salaryHistory).filter(m=>m>effective).sort()[0];
+    if(!confirmClaimed(...Object.keys(db.claims).filter(m=>m>=effective&&(!next||m<next))))return;
+    db.salaryHistory[effective]=amount;
+    save();
+    close();
+    renderAll();
+  };
+}
+
+$("#salaryMonth").onchange=e=>{
+  if(e.target.value){salaryMonth=e.target.value;renderSalary()}
+};
+$("#prevSalary").onclick=()=>{salaryMonth=moveMonth(salaryMonth,-1);renderSalary()};
+$("#nextSalary").onclick=()=>{salaryMonth=moveMonth(salaryMonth,1);renderSalary()};
+
+function toggleClaim(month){
+  db.claims[month]={claimed:!claimOf(month),date:today()};
+  save();
+  renderAll();
+}
+
+function seriesModal(){
+  open(`<h3>管理系列賽</h3>
+    <form id="seriesForm">
+      <label>系列賽名稱<input name="name" maxlength="100" required></label>
+      <label>正常時薪<input name="rate" type="number" min="1" step="1" value="500" required></label>
+      <label>回補方式
+        <select name="recoveryMode">
+          <option value="monthly">當日正常薪資 − 月薪 ÷ 22</option>
+          <option value="annual14">當日正常薪資 − 月薪 × 14 ÷ 12 ÷ 22</option>
+        </select>
+      </label>
+      <label>雙倍時薪
+        <select name="doubleMode">
+          <option value="none">無雙倍</option>
+          <option value="all">全時數雙倍</option>
+          <option value="after85">超過 8.5 小時部分雙倍</option>
+        </select>
+      </label>
+      <button class="primary">新增系列賽</button>
+    </form>
+    <div class="table" style="margin-top:14px">
+      <table>
+        <thead><tr><th>名稱</th><th>時薪</th><th>回補方式</th><th>雙倍設定</th><th>顏色</th><th>操作</th></tr></thead>
+        <tbody id="seriesList"></tbody>
+      </table>
+    </div>
+    <div class="actions"><button data-action="close">關閉</button></div>`);
+
+  renderSeries();
+
+  $("#seriesForm").onsubmit=e=>{
+    e.preventDefault();
+    const form=e.target;
+    const name=field(form,"name").value.trim();
+    const rate=Number(field(form,"rate").value);
+    if(!name||!Number.isInteger(rate)||rate<=0)return alert("請輸入有效的名稱與整數時薪");
+    if(db.series.some(series=>series.name===name))return alert("系列賽名稱不可重複");
+
+    db.series.push({
+      id:uid(),
+      name,
+      rate,
+      on:true,
+      recoveryMode:field(form,"recoveryMode").value,
+      doubleMode:field(form,"doubleMode").value
+    });
+    save();
+    renderSeries();
+    renderAll();
+    form.reset();
+  };
+}
+
+function renderSeries(){
+  const body=$("#seriesList");
+  if(!body)return;
+
+  body.innerHTML=db.series.length?db.series.map(series=>`
+    <tr>
+      <td>${esc(series.name)}</td>
+      <td>${money(series.rate)}</td>
+      <td>${series.recoveryMode==="annual14"?"月薪 × 14 ÷ 12 ÷ 22":"月薪 ÷ 22"}</td>
+      <td>${series.doubleMode==="all"?"全時數雙倍":series.doubleMode==="after85"?"超過 8.5 小時雙倍":"無"}</td>
+      <td><i class="legend-color" style="background:${color(series.id)}"></i></td>
+      <td>
+        <button data-action="edit-series" data-id="${esc(series.id)}">編輯</button>
+        <button data-action="toggle-series" data-id="${esc(series.id)}">${series.on?"停用":"啟用"}</button>
+        <button class="danger" data-action="delete-series" data-id="${esc(series.id)}">刪除</button>
+      </td>
+    </tr>`).join("")
+    :'<tr><td colspan="6" class="empty">尚無系列賽</td></tr>';
+}
+function editSeries(id){
+  const series=getSeries(id);
+  if(!series)return;
+
+  open(`<h3>編輯系列賽設定</h3>
+    <form id="editSeriesForm">
+      <label>系列賽名稱
+        <input name="name" maxlength="100" value="${esc(series.name)}" required>
+      </label>
+      <label>正常時薪
+        <input name="rate" type="number" min="1" step="1" value="${series.rate}" required>
+      </label>
+      <label>回補方式
+        <select name="recoveryMode">
+          <option value="monthly" ${series.recoveryMode!=="annual14"?"selected":""}>當日正常薪資 − 月薪 ÷ 22</option>
+          <option value="annual14" ${series.recoveryMode==="annual14"?"selected":""}>當日正常薪資 − 月薪 × 14 ÷ 12 ÷ 22</option>
+        </select>
+      </label>
+      <label>雙倍時薪
+        <select name="doubleMode">
+          <option value="none" ${series.doubleMode==="none"?"selected":""}>無雙倍</option>
+          <option value="all" ${series.doubleMode==="all"?"selected":""}>全時數雙倍</option>
+          <option value="after85" ${series.doubleMode==="after85"?"selected":""}>超過 8.5 小時部分雙倍</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="primary">儲存設定</button>
+        <button type="button" data-action="close">取消</button>
+      </div>
+    </form>`);
+
+  $("#editSeriesForm").onsubmit=e=>{
+    e.preventDefault();
+    const form=e.target;
+    const updatedName=field(form,"name").value.trim();
+    const updatedRate=Number(field(form,"rate").value);
+
+    if(!updatedName||!Number.isInteger(updatedRate)||updatedRate<=0){
+      return alert("資料格式不正確");
+    }
+    if(db.series.some(item=>item.id!==id&&item.name===updatedName)){
+      return alert("系列賽名稱不可重複");
+    }
+
+    series.name=updatedName;
+    series.rate=updatedRate;
+    series.recoveryMode=field(form,"recoveryMode").value;
+    series.doubleMode=field(form,"doubleMode").value;
+
+    save();
+    close();
+    renderAll();
+  };
+}
+
+function deleteSeries(id){
+  if(db.work.some(work=>work.sid===id)){
+    return alert("此系列賽已有工作紀錄，請改為停用");
+  }
+  if(!confirm("確定刪除此系列賽？"))return;
+
+  db.series=db.series.filter(series=>series.id!==id);
+  save();
+  renderSeries();
+  renderAll();
+}
+
+function workModal(id=null,date=selectedDate(salaryMonth)){
+  const old=id?db.work.find(work=>work.id===id):null;
+  const available=db.series.filter(series=>series.on||series.id===old?.sid);
+
+  function settings(series){
+    return old?.sid===series.id?{...series,rate:old.rate??series.rate,recoveryMode:old.recoveryMode??series.recoveryMode,doubleMode:old.doubleMode??series.doubleMode}:series;
+  }
+  const seriesOptions=available.map(series=>`
+    <option value="${esc(series.id)}" ${old?.sid===series.id?"selected":""}>
+      ${esc(series.name)}（時薪 ${money(settings(series).rate)} 元）
+    </option>`).join("");
+
+  open(`<h3>${old?"編輯":"新增"}工作紀錄</h3>
+    <form id="workForm">
+      <label>工作日期
+        <input name="date" type="date" value="${esc(old?.date||date)}" required>
+      </label>
+      <label>工作類型
+        <select name="workType">
+          <option value="series" ${old?.sid!==NON_SERIES_ID?"selected":""}>系列賽</option>
+          <option value="non-series" ${old?.sid===NON_SERIES_ID?"selected":""}>非系列賽</option>
+        </select>
+      </label>
+      <div id="seriesFields">
+        <label>系列賽
+          <select name="sid">${seriesOptions}</select>
+        </label>
+        <div class="hint" id="seriesRuleHint"></div>
+      </div>
+      <div id="nonSeriesFields">
+        <label>超過 8.5 小時後的時薪
+          <input name="overtimeRate" type="number" min="0" step="1"
+            value="${old?.sid===NON_SERIES_ID&&Number.isFinite(Number(old.overtimeRate))?Number(old.overtimeRate):300}">
+        </label>
+        <p class="hint">前 8.5 小時為 0 元；超過 8.5 小時的部分依此時薪計算，不計回補。</p>
+      </div>
+      <label>工作時數
+        <input name="hours" type="number" min=".01" step=".01" value="${old?.hours||8}" required>
+      </label>
+      <label>備註<textarea name="note">${esc(old?.note||"")}</textarea></label>
+      <div id="payPreview" class="hint"></div>
+      <div class="actions">
+        <button class="primary">儲存</button>
+        <button type="button" data-action="close">取消</button>
+      </div>
+    </form>`);
+
+  const form=$("#workForm");
+  const typeInput=field(form,"workType");
+  const sidInput=field(form,"sid");
+  const hoursInput=field(form,"hours");
+  const overtimeInput=field(form,"overtimeRate");
+
+  function updatePreview(){
+    const hours=Number(hoursInput.value)||0;
+
+    if(typeInput.value==="non-series"){
+      const rawRate=Number(overtimeInput.value);
+      const rate=Number.isFinite(rawRate)?Math.max(0,rawRate):300;
+      const amount=round(Math.max(0,hours-8.5)*rate);
+      $("#payPreview").textContent=`當日薪資：${money(amount)} 元；回補：0 元`;
+      return;
+    }
+
+    const selected=getSeries(sidInput.value);
+    const series=selected&&settings(selected);
+    if(!series){
+      $("#payPreview").textContent="請先新增系列賽或選擇有效的系列賽。";
+      $("#seriesRuleHint").textContent="";
+      return;
+    }
+
+    const previewWork={
+      date:field(form,"date").value,
+      sid:series.id,
+      rate:series.rate,
+      hours,
+      recoveryMode:series.recoveryMode,
+      doubleMode:series.doubleMode
+    };
+    $("#payPreview").textContent=
+      `當日薪資：${money(workPay(previewWork))} 元；回補：${money(back(previewWork))} 元`;
+    $("#seriesRuleHint").textContent=
+      `加班：超過 8.5 至 10.5 小時為 1.33 倍，超過 10.5 小時為 1.66 倍；`+
+      `加班費不計回補。雙倍：`+
+      `${series.doubleMode==="all"?"全時數":series.doubleMode==="after85"?"超過 8.5 小時部分":"無"}`;
+  }
+
+  function updateWorkType(){
+    const nonSeries=typeInput.value==="non-series";
+    $("#seriesFields").hidden=nonSeries;
+    $("#nonSeriesFields").hidden=!nonSeries;
+    sidInput.required=!nonSeries;
+    sidInput.disabled=nonSeries;
+    overtimeInput.required=nonSeries;
+    updatePreview();
+  }
+
+  typeInput.onchange=updateWorkType;
+  sidInput.onchange=updatePreview;
+  field(form,"date").onchange=updatePreview;
+  hoursInput.oninput=updatePreview;
+  overtimeInput.oninput=updatePreview;
+  updateWorkType();
+
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const workDate=field(form,"date").value;
+    const hours=Number(hoursInput.value);
+
+    if(!validDate(workDate)||!Number.isFinite(hours)||hours<=0){
+      return alert("請輸入正確資料");
+    }
+    if(db.leave.some(leave=>workDate>=leave.start&&workDate<=leave.end)){
+      return alert("該日已有休假紀錄");
+    }
+
+    let item;
+    if(typeInput.value==="non-series"){
+      const overtimeRate=Number(overtimeInput.value);
+      if(!Number.isFinite(overtimeRate)||overtimeRate<0){
+        return alert("請輸入有效的加班時薪");
+      }
+      item={
+        id:id||uid(),
+        date:workDate,
+        sid:NON_SERIES_ID,
+        workType:"non-series",
+        rate:0,
+        overtimeRate,
+        hours,
+        note:field(form,"note").value.trim()
+      };
+    }else{
+      const selected=getSeries(sidInput.value);
+      const series=selected&&settings(selected);
+      if(!series)return alert("請新增系列賽或選擇有效的系列賽");
+
+      item={
+        id:id||uid(),
+        date:workDate,
+        sid:series.id,
+        workType:"series",
+        rate:series.rate,
+        hours,
+        recoveryMode:series.recoveryMode,
+        doubleMode:series.doubleMode,
+        note:field(form,"note").value.trim()
+      };
+    }
+
+    if((!old||old.date!==workDate||old.sid!==item.sid)&&db.work.some(w=>w.id!==id&&w.date===workDate)&&!confirm("該日已有工作紀錄，確定仍要新增或移入？可能重複計算薪資。"))return;
+    if(!confirmClaimed(old?.date.slice(0,7),workDate.slice(0,7)))return;
+    if(old)Object.assign(old,item);
+    else db.work.push(item);
+
+    save();
+    close();
+    renderAll();
+  };
+}
+
+function bonusModal(id=null){
+  const old=id?db.bonuses.find(bonus=>bonus.id===id):null;
+  const defaultDate=old?.date||selectedDate(salaryMonth);
+
+  open(`<h3>${old?"修正":"新增"}獎金</h3>
+    <form id="bonusForm">
+      <label>增加日期
+        <input name="date" type="date" value="${esc(defaultDate)}" required>
+      </label>
+      <label>獎金金額（整數）
+        <input name="amount" type="number" min="1" step="1" value="${esc(old?.amount??"")}" required>
+      </label>
+      <label>來源／備註
+        <textarea name="note">${esc(old?.note||"")}</textarea>
+      </label>
+      <div class="actions">
+        <button class="primary">${old?"儲存修正":"儲存"}</button>
+        <button type="button" data-action="${old?"manage-bonus":"close"}" data-month="${esc(salaryMonth)}">
+          ${old?"返回獎金紀錄":"取消"}
+        </button>
+      </div>
+    </form>`);
+
+  $("#bonusForm").onsubmit=e=>{
+    e.preventDefault();
+    const form=e.target;
+    const date=field(form,"date").value;
+    const amount=Number(field(form,"amount").value);
+
+    if(!validDate(date)||!Number.isInteger(amount)||amount<=0){
+      return alert("請輸入有效日期及正整數獎金");
+    }
+
+    const item={
+      id:id||uid(),
+      date,
+      amount,
+      note:field(form,"note").value.trim()
+    };
+
+    if(!confirmClaimed(old?.date.slice(0,7),date.slice(0,7)))return;
+    if(old)Object.assign(old,item);
+    else db.bonuses.push(item);
+
+    save();
+    close();
+    renderAll();
+  };
+}
+
+function manageBonus(month){
+  const bonuses=db.bonuses
+    .filter(bonus=>String(bonus.date||"").startsWith(month))
+    .slice()
+    .sort((a,b)=>a.date.localeCompare(b.date));
+
+  open(`<h3>${esc(month)} 獎金紀錄</h3>
+    <div class="table">
+      <table>
+        <thead>
+          <tr><th>日期</th><th>金額</th><th>來源／備註</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          ${bonuses.length?bonuses.map(bonus=>`
+            <tr>
+              <td>${esc(bonus.date)}</td>
+              <td>${Number(bonus.amount).toLocaleString("zh-TW")} 元</td>
+              <td class="pre">${esc(bonus.note||"")}</td>
+              <td>
+                <button data-action="edit-bonus" data-id="${esc(bonus.id)}">修正</button>
+                <button class="danger" data-action="delete-bonus" data-id="${esc(bonus.id)}">刪除</button>
+              </td>
+            </tr>`).join("")
+            :'<tr><td colspan="4" class="empty">本月尚無獎金紀錄</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button class="primary" data-action="new-bonus">新增獎金</button>
+      <button data-action="close">關閉</button>
+    </div>`);
+}
+
+function deleteBonus(id){
+  const bonus=db.bonuses.find(item=>item.id===id);
+  if(!bonus)return;
+  if(!confirm(`確定刪除 ${bonus.date} 的獎金 ${Number(bonus.amount).toLocaleString("zh-TW")} 元？`)){
+    return;
+  }
+
+  const month=bonus.date.slice(0,7);
+  if(!confirmClaimed(month))return;
+  db.bonuses=db.bonuses.filter(item=>item.id!==id);
+  save();
+  renderAll();
+  manageBonus(month);
+}
+
+function renderCalendar(){
+  $("#calendarMonth").value=calendarMonth;
+  const [year,month]=calendarMonth.split("-").map(Number);
+  const first=new Date(Date.UTC(year,month-1,1)).getUTCDay();
+  const max=new Date(Date.UTC(year,month,0)).getUTCDate();
+
+  $("#legend").innerHTML=db.series
+    .filter(series=>db.work.some(work=>work.sid===series.id))
+    .map(series=>`
+      <span class="legend-item">
+        <i class="legend-color" style="background:${color(series.id)}"></i>
+        ${esc(series.name)}
+      </span>`).join("");
+
+  let html=["日","一","二","三","四","五","六"]
+    .map(day=>`<div class="week">${day}</div>`).join("");
+
+  for(let i=0;i<first;i++)html+='<div class="day blank"></div>';
+
+  for(let number=1;number<=max;number++){
+    const date=`${calendarMonth}-${String(number).padStart(2,"0")}`;
+    const leave=db.leave.find(item=>date>=item.start&&date<=item.end);
+    const works=db.work.filter(work=>work.date===date);
+    const note=String(db.calendarNotes[date]||"");
+    let style="";
+    let content="";
+
+    if(leave){
+      style="background:#f0eaf5;border-color:#b7a7c4";
+      content+='<div class="leave-title">休假</div>';
+    }
+
+    if(works.length){
+      const colors=[...new Set(works.map(work=>color(work.sid)))];
+      style=colors.length===1
+        ?`background:${colors[0]}`
+        :`background:linear-gradient(135deg,${colors.map((value,index)=>
+          `${value} ${index*100/colors.length}% ${(index+1)*100/colors.length}%`
+        ).join(",")})`;
+      content+=works.map(work=>`
+        <div class="work-title">${esc(seriesName(work.sid))}</div>`).join("");
+    }
+
+    if(note)content+=`<div class="calendar-note">${esc(note)}</div>`;
+
+    html+=`
+      <div class="day ${date===today()?"today":""}" style="${style}"
+        data-action="calendar-day" data-date="${date}" tabindex="0"
+        title="點擊新增或修改行事曆備註">
+        <b class="day-number">${number}</b>
+        ${content}
+      </div>`;
+  }
+
+  $("#calendarGrid").innerHTML=html;
+}
+
+function calendarDay(date){
+  const note=String(db.calendarNotes[date]||"");
+
+  open(`<h3>${esc(date)} 行事曆備註</h3>
+    <form id="calendarNoteForm">
+      <label>備註
+        <textarea name="note" placeholder="輸入行程、提醒或備註...">${esc(note)}</textarea>
+      </label>
+      <div class="actions">
+        <button class="primary">儲存備註</button>
+        <button type="button" data-action="delete-calendar-note">清除備註</button>
+        <button type="button" data-action="close">關閉</button>
+      </div>
+    </form>`);
+
+  $("#calendarNoteForm").onsubmit=e=>{
+    e.preventDefault();
+    const value=field(e.target,"note").value.trim();
+    if(value)db.calendarNotes[date]=value;
+    else delete db.calendarNotes[date];
+    save();
+    close();
+    renderCalendar();
+  };
+
+  $("#modalBody [data-action='delete-calendar-note']").onclick=()=>{
+    delete db.calendarNotes[date];
+    save();
+    close();
+    renderCalendar();
+  };
+}
+
+const TYPES=[
+  {key:"month",name:"月休"},
+  {key:"typhoon",name:"颱風補修"},
+  {key:"holiday",name:"國定假日"},
+  {key:"special",name:"特休"}
+];
+const ALL_TYPES=[...TYPES,{key:"pool",name:"剩餘休假日"}];
+
+function typeName(key){
+  return ALL_TYPES.find(type=>type.key===key)?.name||"未指定";
+}
+function monthStart(date){return date.slice(0,7)+"-01"}
+function nextMonth(date){return moveMonth(date.slice(0,7),1)+"-01"}
+
+function expiryFor(type,date){
+  if(type==="pool")return "9999-12-31";
+  if(type==="month"||type==="typhoon"||type==="holiday")return nextMonth(date);
+  const year=Number(date.slice(0,4));
+  return date<`${year}-07-01`?`${year}-07-01`:`${year+1}-07-01`;
+}
+function periodStart(type,date){
+  if(type==="month"||type==="typhoon"||type==="holiday")return monthStart(date);
+  const year=Number(date.slice(0,4));
+  return date>=`${year}-07-01`?`${year}-07-01`:`${year-1}-07-01`;
+}
+
+function calculateLeave(leaves=db.leave,grants=db.grants,asOf=today()){
+  const lots=grants.map(grant=>({...grant,left:Number(grant.days||0),used:0}));
+  lots.sort((a,b)=>
+    String(a.expires||"9999-12-31").localeCompare(String(b.expires||"9999-12-31"))||
+    String(a.date||"").localeCompare(String(b.date||""))||
+    String(a.id||"").localeCompare(String(b.id||""))
+  );
+
+  const events=[];
+  for(const leave of leaves){
+    for(const date of days(leave.start,leave.end)){
+      events.push({date,type:leave.type,id:leave.id});
+    }
+  }
+  events.sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
+
+  const errors=[];
+  for(const event of events){
+    let need=1;
+    const eligible=lots.filter(grant=>{
+      const expires=grant.expires||"9999-12-31";
+      if(grant.date>event.date||grant.left<=0)return false;
+      if(event.type==="pool")return grant.type==="pool"||expires<=event.date;
+      return grant.type===event.type&&expires>event.date;
+    });
+
+    for(const grant of eligible){
+      const take=Math.min(need,grant.left);
+      grant.left=round(grant.left-take);
+      grant.used=round(grant.used+take);
+      need=round(need-take);
+      if(need<=0)break;
+    }
+
+    if(need>0){
+      errors.push({message:`${event.date} 的「${typeName(event.type)}」額度不足`});
+    }
+  }
+
+  const balances={month:0,typhoon:0,holiday:0,special:0,pool:0};
+  for(const grant of lots){
+    if(grant.date>asOf)continue;
+    const expires=grant.expires||"9999-12-31";
+    const account=grant.type==="pool"||expires<=asOf?"pool":grant.type;
+    if(Object.prototype.hasOwnProperty.call(balances,account)){
+      balances[account]=round(balances[account]+grant.left);
+    }
+  }
+
+  return {lots,balances,errors};
+}
+
+function renderLeave(){
+  const result=calculateLeave();
+  const balances=result.balances;
+  const total=round(Object.values(balances).reduce((sum,value)=>sum+Number(value||0),0));
+
+  $("#leaveStatus").innerHTML=result.errors.length
+    ?`<div class="status">${esc(result.errors[0].message)}</div>`
+    :"";
+
+  $("#leaveCards").innerHTML=`
+    <div class="total-leave-card">
+      <small>剩餘休假日</small>
+      <strong>${total} 天</strong>
+      <button data-action="grant" data-type="pool">新增天數</button>
+    </div>
+    ${TYPES.map(type=>{
+      const start=periodStart(type.key,today());
+      const grants=result.lots.filter(grant=>
+        grant.type===type.key&&grant.kind==="manual"&&
+        grant.date<=today()&&(grant.expires||"9999-12-31")>today()
+      );
+      const added=round(grants.reduce((sum,grant)=>sum+Number(grant.days||0),0));
+      const used=round(grants.reduce((sum,grant)=>sum+Number(grant.used||0),0));
+      const label=type.key==="special"?"本期":"本月";
+
+      return `<div class="card leave-type-card">
+        <small>${type.name}</small>
+        <strong>${round(balances[type.key])} 天</strong>
+        <p>${label}：${start}</p>
+        <p>新增：${added} 天</p>
+        <p>已使用：${used} 天</p>
+        <button data-action="grant" data-type="${type.key}">新增天數</button>
+      </div>`;
+    }).join("")}`;
+
+  const leaves=db.leave.slice().sort((a,b)=>b.start.localeCompare(a.start));
+  $("#leaveRows").innerHTML=leaves.length?leaves.map(leave=>`
+    <tr>
+      <td>${esc(leave.start)}</td>
+      <td>${esc(leave.end)}</td>
+      <td>${countDays(leave.start,leave.end)} 天</td>
+      <td>${typeName(leave.type)}</td>
+      <td class="pre">${esc(leave.note||"")}</td>
+      <td>
+        <button data-action="edit-leave" data-id="${esc(leave.id)}">編輯</button>
+        <button class="danger" data-action="delete-leave" data-id="${esc(leave.id)}">刪除</button>
+      </td>
+    </tr>`).join("")
+    :'<tr><td colspan="6" class="empty">尚無休假紀錄</td></tr>';
+
+  const grants=db.grants.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  $("#grantRows").innerHTML=grants.length?grants.map(grant=>`
+    <tr>
+      <td>${esc(grant.date)}</td>
+      <td>${typeName(grant.type)}</td>
+      <td>${round(grant.days)} 天</td>
+      <td>${esc(grant.note||"")}</td>
+      <td>
+        <button data-action="edit-grant" data-id="${esc(grant.id)}">修正</button>
+        <button class="danger" data-action="delete-grant" data-id="${esc(grant.id)}">刪除</button>
+      </td>
+    </tr>`).join("")
+    :'<tr><td colspan="5" class="empty">尚無新增紀錄</td></tr>';
+}
+function grantModal(type,id=null){
+  const old=id?db.grants.find(grant=>grant.id===id):null;
+  const selectedType=old?.type||type;
+  if(!ALL_TYPES.some(item=>item.key===selectedType))return;
+
+  open(`<h3>${old?"修正":"新增"}${typeName(selectedType)}天數</h3>
+    <form id="grantForm">
+      <label>新增日期
+        <input name="date" type="date" max="${today()}" value="${esc(old?.date||today())}" required>
+      </label>
+      <label>新增天數
+        <input name="days" type="number" min=".5" step=".5" value="${old?.days||1}" required>
+      </label>
+      <label>備註<textarea name="note">${esc(old?.note||"")}</textarea></label>
+      <div class="actions">
+        <button class="primary">儲存</button>
+        <button type="button" data-action="close">取消</button>
+      </div>
+    </form>`);
+
+  $("#grantForm").onsubmit=e=>{
+    e.preventDefault();
+    const form=e.target;
+    const date=field(form,"date").value;
+    const amount=Number(field(form,"days").value);
+
+    if(!validDate(date)||date>today()){
+      return alert("請輸入今天或之前的有效日期");
+    }
+    if(!Number.isFinite(amount)||amount<=0||!Number.isInteger(amount*2)){
+      return alert("天數需大於零，並以 0.5 天為單位");
+    }
+
+    const item={
+      id:id||uid(),
+      type:selectedType,
+      date,
+      days:amount,
+      expires:expiryFor(selectedType,date),
+      kind:"manual",
+      note:field(form,"note").value.trim()
+    };
+
+    const proposed=db.grants.filter(grant=>grant.id!==id).concat(item);
+    const before=calculateLeave(db.leave,db.grants,today());
+    const after=calculateLeave(db.leave,proposed,today());
+
+    if(after.errors.length>before.errors.length){
+      return alert("修改後會造成已有休假額度不足，無法儲存");
+    }
+
+    db.grants=proposed;
+    save();
+    close();
+    renderAll();
+  };
+}
+
+function deleteGrant(id){
+  if(!confirm("確定刪除此新增紀錄？"))return;
+
+  const proposed=db.grants.filter(grant=>grant.id!==id);
+  const before=calculateLeave(db.leave,db.grants,today());
+  const after=calculateLeave(db.leave,proposed,today());
+
+  if(after.errors.length>before.errors.length){
+    return alert("此額度已被使用，刪除後會造成額度不足");
+  }
+
+  db.grants=proposed;
+  save();
+  renderAll();
+}
+
+function leaveModal(id=null,preset=today()){
+  const old=id?db.leave.find(leave=>leave.id===id):null;
+  const balances=calculateLeave(
+    db.leave.filter(leave=>leave.id!==id),
+    db.grants,
+    today()
+  ).balances;
+
+  open(`<h3>${old?"編輯":"新增"}休假</h3>
+    <form id="leaveForm">
+      <label>開始日期
+        <input name="start" type="date" value="${esc(old?.start||preset)}" required>
+      </label>
+      <label>結束日期
+        <input name="end" type="date" value="${esc(old?.end||preset)}" required>
+      </label>
+      <label>使用假別
+        <select name="type">
+          ${ALL_TYPES.map(type=>`
+            <option value="${type.key}" ${old?.type===type.key?"selected":""}>
+              ${type.name}（可用 ${round(balances[type.key])} 天）
+            </option>`).join("")}
+        </select>
+      </label>
+      <label>備註<textarea name="note">${esc(old?.note||"")}</textarea></label>
+      <p class="hint" id="daysHint"></p>
+      <div class="actions">
+        <button class="primary">儲存</button>
+        <button type="button" data-action="close">取消</button>
+      </div>
+    </form>`);
+
+  const form=$("#leaveForm");
+  const updateDays=()=>{
+    $("#daysHint").textContent=
+      `本次休假：${countDays(field(form,"start").value,field(form,"end").value)} 天`;
+  };
+
+  field(form,"start").onchange=updateDays;
+  field(form,"end").onchange=updateDays;
+  updateDays();
+
+  form.onsubmit=e=>{
+    e.preventDefault();
+
+    const start=field(form,"start").value;
+    const end=field(form,"end").value;
+    const type=field(form,"type").value;
+
+    if(!validDate(start)||!validDate(end)||start>end){
+      return alert("請確認休假日期");
+    }
+    if(db.work.some(work=>work.date>=start&&work.date<=end)){
+      return alert("休假日期包含工作紀錄");
+    }
+    if(db.leave.some(leave=>
+      leave.id!==id&&start<=leave.end&&leave.start<=end
+    )){
+      return alert("休假日期與其他紀錄重複");
+    }
+
+    const item={
+      id:id||uid(),
+      start,
+      end,
+      type,
+      days:countDays(start,end),
+      note:field(form,"note").value.trim()
+    };
+
+    const proposed=db.leave.filter(leave=>leave.id!==id).concat(item);
+    const result=calculateLeave(proposed,db.grants,today());
+
+    if(result.errors.length){
+      return alert(result.errors[0].message+"。請新增額度或選擇其他假別。");
+    }
+
+    db.leave=proposed;
+    save();
+    close();
+    renderAll();
+  };
+}
+
+function deleteLeave(id){
+  if(!confirm("確定刪除此休假紀錄？"))return;
+
+  db.leave=db.leave.filter(leave=>leave.id!==id);
+  save();
+  renderAll();
+}
+
+$("#newWork").onclick=()=>workModal();
+$("#newLeave").onclick=()=>leaveModal();
+$("#seriesManage").onclick=seriesModal;
+
+$("#calendarMonth").onchange=e=>{
+  if(e.target.value){
+    calendarMonth=e.target.value;
+    renderCalendar();
+  }
+};
+$("#prevCal").onclick=()=>{
+  calendarMonth=moveMonth(calendarMonth,-1);
+  renderCalendar();
+};
+$("#nextCal").onclick=()=>{
+  calendarMonth=moveMonth(calendarMonth,1);
+  renderCalendar();
+};
+
+document.addEventListener("click",e=>{
+  const element=e.target.closest("[data-action]");
+  if(!element)return;
+
+  const action=element.dataset.action;
+  const id=element.dataset.id;
+
+  if(action==="close")return close();
+  if(action==="set-salary")return setSalary();
+  if(action==="new-bonus")return bonusModal();
+  if(action==="manage-bonus")return manageBonus(element.dataset.month);
+  if(action==="edit-bonus")return bonusModal(id);
+  if(action==="delete-bonus")return deleteBonus(id);
+  if(action==="toggle-claim")return toggleClaim(element.dataset.month);
+
+  if(action==="edit-work"){
+    close();
+    return workModal(id);
+  }
+  if(action==="delete-work"){
+    if(!confirm("確定刪除此工作紀錄？"))return;
+    const work=db.work.find(w=>w.id===id);
+    if(!work||!confirmClaimed(work.date.slice(0,7)))return;
+    db.work=db.work.filter(work=>work.id!==id);
+    save();
+    return renderAll();
+  }
+
+  if(action==="calendar-day")return calendarDay(element.dataset.date);
+  if(action==="grant")return grantModal(element.dataset.type);
+  if(action==="edit-grant")return grantModal(null,id);
+  if(action==="delete-grant")return deleteGrant(id);
+  if(action==="edit-series")return editSeries(id);
+
+  if(action==="toggle-series"){
+    const series=getSeries(id);
+    if(series){
+      series.on=!series.on;
+      save();
+      renderSeries();
+      renderAll();
+    }
+    return;
+  }
+
+  if(action==="delete-series")return deleteSeries(id);
+
+  if(action==="edit-leave"){
+    close();
+    return leaveModal(id);
+  }
+  if(action==="delete-leave")return deleteLeave(id);
+});
+
+document.addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches(".day[data-action]")){
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+function renderAll(){
+  renderSalary();
+  renderCalendar();
+  renderLeave();
+}
+
+function backupData(){
+ const blob=new Blob([JSON.stringify({format:KEY,version:1,data:db},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=`Chloe_資料備份_${today()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function validateBackup(d){
+ const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+ const num=x=>typeof x==="number"&&Number.isFinite(x);
+ const rows=(key,check)=>Array.isArray(d[key])&&d[key].every(x=>obj(x)&&typeof x.id==="string"&&check(x))&&new Set(d[key].map(x=>x.id)).size===d[key].length;
+ return obj(d)&&Number.isInteger(d.salary)&&d.salary>=0&&
+ rows("series",x=>typeof x.name==="string"&&num(x.rate)&&x.rate>0)&&
+ rows("work",x=>validDate(x.date)&&num(x.hours)&&x.hours>0&&(x.sid===NON_SERIES_ID||d.series.some(y=>y.id===x.sid)))&&
+ rows("bonuses",x=>validDate(x.date)&&Number.isInteger(x.amount)&&x.amount>0)&&
+ rows("leave",x=>validDate(x.start)&&validDate(x.end)&&x.start<=x.end)&&
+ rows("grants",x=>validDate(x.date))&&
+ obj(d.claims)&&Object.keys(d.claims).every(validMonth)&&obj(d.calendarNotes)&&Object.entries(d.calendarNotes).every(([k,v])=>validDate(k)&&typeof v==="string")&&
+ (d.salaryHistory===undefined||(obj(d.salaryHistory)&&Object.entries(d.salaryHistory).every(([k,v])=>validMonth(k)&&Number.isInteger(v)&&v>=0)));
+}
+$("#backupData").onclick=backupData;
+$("#restoreData").onclick=()=>$("#restoreFile").click();
+$("#restoreFile").onchange=async e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ try{
+ const parsed=JSON.parse(await file.text());
+ const candidate=parsed?.format===KEY&&parsed.version===1?parsed.data:parsed;
+ if(!validateBackup(candidate))throw Error("備份格式或資料不正確");
+ normalizeData(candidate);
+ if(!confirm("還原將完整覆蓋目前資料（包含已領薪月份）。請先備份現有資料。確定還原？"))return;
+ db=candidate;save();close();renderAll();alert("資料已還原，請確認雲端同步狀態。");
+ }catch(err){alert("還原失敗："+err.message);}
+};
+renderAll();
+
+const client=window.supabase?.createClient('https://utpokornbkxkmjrpqfbn.supabase.co','sb_publishable_jLfNJRy6tVdppp3EMmfQSg_sUDfcGYY');
+let user=null, baseVersion=null, dirty=false, busy=false, conflict=false, ready=false, timer=null;
+const cacheKey=()=>KEY+'_cloud_'+user.id;
+const status=t=>$('#cloudStatus').textContent=t;
+const message=t=>$('#cloudMessage').textContent=t;
+const snapshot=()=>JSON.stringify(db);
+function persist(){localStorage.setItem(cacheKey(),JSON.stringify({data:db,version:baseVersion,dirty}));}
+function cloudSave(){if(!ready)throw Error('尚未登入');dirty=true;try{persist()}catch(e){alert('本機暫存失敗，請立即備份資料');}status('等待同步');clearTimeout(timer);timer=setTimeout(sync,400);}
+async function readRemote(){const {data,error}=await client.from('chloe_work_data').select('data,version,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;return data;}
+function accept(row){if(!validateBackup(row.data))throw Error('雲端資料格式不正確');db=row.data;normalizeData(db);baseVersion=row.version;dirty=false;conflict=false;persist();$('#cloudResolve').hidden=true;close();renderAll();status('已同步 · '+new Date(row.updated_at).toLocaleString('zh-TW'));}
+function markConflict(){conflict=true;$('#cloudResolve').hidden=false;status('版本衝突：本機修改已保留，請先處理');}
+async function sync(){if(!ready||busy||conflict)return;busy=true;try{if(!dirty){const row=await readRemote();if(row&&row.version!==baseVersion&&!$('#dialog').open&&!dirty)accept(row);return;}status('同步中…');const sent=snapshot();const payload=JSON.parse(sent);let q=baseVersion===null?client.from('chloe_work_data').insert({user_id:user.id,data:payload}):client.from('chloe_work_data').update({data:payload}).eq('user_id',user.id).eq('version',baseVersion);const {data,error}=await q.select('version,updated_at').maybeSingle();if(error){if(error.code==='23505'){markConflict();return;}throw error;}if(!data){markConflict();return;}baseVersion=data.version;dirty=snapshot()!==sent;persist();status(dirty?'等待同步':'已同步 · '+new Date(data.updated_at).toLocaleString('zh-TW'));}catch(e){status('同步失敗：'+e.message+'（請備份並重試）');}finally{busy=false;}}
+async function start(u){user=u;ready=false;message('正在讀取雲端資料…');const row=await readRemote();let cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey())||'null')}catch{};if(cached?.dirty&&validateBackup(cached.data)){db=cached.data;normalizeData(db);baseVersion=cached.version;dirty=true;if((row?.version??null)!==baseVersion)markConflict();}else if(row){accept(row);}else{db={salary:DEFAULT_SALARY,series:[],work:[],bonuses:[],claims:{},leave:[],grants:[],calendarNotes:{},salaryHistory:{}};baseVersion=null;dirty=false;status('雲端尚無資料，請使用還原資料匯入 JSON 備份');}ready=true;document.body.classList.remove('cloudLocked');$('#cloudGate').hidden=true;renderAll();if(dirty&&!conflict)sync();}
+$('#cloudLogin').onsubmit=async e=>{e.preventDefault();if(!client)return message('連線元件載入失敗，請重新整理');const b=e.target.querySelector('button');b.disabled=true;try{const {data,error}=await client.auth.signInWithPassword({email:$('#cloudEmail').value,password:$('#cloudPassword').value});$('#cloudPassword').value='';if(error)throw error;await start(data.user);}catch(e){message('登入或讀取失敗：'+e.message);}finally{b.disabled=false;}};
+$('#cloudRetry').onclick=sync;
+$('#cloudResolve').onclick=async()=>{if(!conflict||busy)return;backupData();if(!confirm('已嘗試下載本機備份。確認備份已保存後，按確定載入雲端版本；取消則保留本機版本。'))return;try{const row=await readRemote();if(!row)throw Error('雲端資料不存在');accept(row);}catch(e){status('處理失敗：'+e.message);}};
+$('#cloudLogout').onclick=async()=>{if(busy)return alert('同步中，請稍候');if(dirty||conflict){await sync();if(dirty||conflict)return alert('尚有未同步資料，請先備份並處理同步問題。');}const {error}=await client.auth.signOut();if(error)return alert(error.message);localStorage.removeItem(cacheKey());location.reload();};
+window.addEventListener('online',sync);window.addEventListener('focus',sync);setInterval(sync,15000);window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+(async()=>{try{if(!client)throw Error('連線元件載入失敗');const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await start(data.session.user);else message('請使用已建立的私人帳號登入');}catch(e){message('無法讀取：'+e.message+'，請重新登入或整理頁面。');}})();
+
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+ navigator.serviceWorker.register('./sw.js').catch(console.warn);
+}
+</script>
+</body>
+</html>

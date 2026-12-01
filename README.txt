@@ -1,0 +1,1 @@
+將 index.html、manifest.webmanifest、sw.js、三個 PNG 圖示上傳至 GitHub Pages 網站根目錄。不要上傳 JSON 備份。使用 Safari 開啟 HTTPS 網址，分享 → 加入主畫面。此版本需要網路登入及同步，不提供離線啟動。更新時替換網站檔案即可。
